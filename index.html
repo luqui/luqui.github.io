@@ -1,8 +1,252 @@
-<html>
- <body>
-  <ul>
-    <li><a href="practice-tools/index.html">practice tools</a></li>
-    <li><a href="harmonic-composer/index.html">harmonic composer</a></li>
-    <li><a href="resume.pdf">resume</a></li>
- </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luke Palmer</title>
+<link rel="icon" href="practice-tools/favicon.ico">
+<style>
+  :root {
+    --bg: #16130f;
+    --bg-card: #1f1b15;
+    --bg-card-hover: #262119;
+    --border: #353026;
+    --text: #ece5d8;
+    --text-dim: #a89e8c;
+    --accent: #e0a458;
+    --accent-dim: #9c7239;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+  header {
+    padding: 5rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  h1 {
+    font-family: Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 3rem;
+    font-weight: 400;
+    margin: 0 0 0.5rem;
+    letter-spacing: 0.02em;
+  }
+  .tagline { color: var(--text-dim); font-size: 1.15rem; margin: 0 0 1.5rem; }
+  .header-links a {
+    color: var(--text-dim);
+    margin-right: 1.25rem;
+    font-size: 0.95rem;
+  }
+  .header-links a:hover { color: var(--accent); text-decoration: none; }
+
+  h2 {
+    font-family: Palatino, "Palatino Linotype", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.7rem;
+    margin: 3rem 0 0.4rem;
+    color: var(--text);
+  }
+  h2 .orn { color: var(--accent); margin-right: 0.5rem; }
+  .section-note { color: var(--text-dim); margin: 0 0 1.5rem; }
+
+  .albums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.25rem;
+  }
+  .album {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .album:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-dim);
+    text-decoration: none;
+    background: var(--bg-card-hover);
+  }
+  .album img { width: 100%; display: block; aspect-ratio: 1; object-fit: cover; }
+  .album .meta { padding: 0.8rem 1rem 1rem; }
+  .album .artist { color: var(--text-dim); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .album .title { color: var(--text); font-size: 1.1rem; }
+  .album .genre { color: var(--accent); font-size: 0.85rem; margin-top: 0.2rem; }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .banner p { margin: 0; color: var(--text-dim); }
+  .button {
+    display: inline-block;
+    padding: 0.45rem 1.1rem;
+    border: 1px solid var(--accent-dim);
+    border-radius: 999px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .button:hover { background: var(--accent); color: var(--bg); text-decoration: none; border-color: var(--accent); }
+
+  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.25rem; }
+  .tool {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .tool:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-dim);
+    background: var(--bg-card-hover);
+    text-decoration: none;
+  }
+  .tool .glyph { color: var(--accent); font-size: 1.3rem; }
+  .tool .name { color: var(--text); font-size: 1.1rem; margin: 0.15rem 0 0.3rem; }
+  .tool .desc { color: var(--text-dim); font-size: 0.92rem; margin: 0; }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  footer a { color: var(--text-dim); margin-right: 1rem; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Luke Palmer</h1>
+    <p class="tagline">I make music, and software, and software for music.</p>
+    <nav class="header-links">
+      <a href="https://github.com/luqui">GitHub</a>
+      <a href="https://www.youtube.com/@LukePalmer">YouTube</a>
+      <a href="resume.pdf">Resume</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2><span class="orn">&#9835;</span>Albums</h2>
+    <p class="section-note">Bands I play in and write for. Click through to listen.</p>
+    <div class="albums">
+      <a class="album" href="https://silkandmortar.bandcamp.com/album/reach">
+        <img src="https://f4.bcbits.com/img/a3066900631_16.jpg" alt="Reach album cover">
+        <div class="meta">
+          <div class="artist">Silk and Mortar</div>
+          <div class="title">Reach</div>
+          <div class="genre">fusion rock &middot; neo-soul</div>
+        </div>
+      </a>
+      <a class="album" href="https://singlemaltplease.bandcamp.com/album/a-touch-of-water">
+        <img src="https://f4.bcbits.com/img/a2884030556_16.jpg" alt="A Touch Of Water album cover">
+        <div class="meta">
+          <div class="artist">SingleMaltPlease</div>
+          <div class="title">A Touch of Water</div>
+          <div class="genre">hip hop &middot; jazz fusion</div>
+        </div>
+      </a>
+      <a class="album" href="https://darmok.bandcamp.com/album/electric-knowledge">
+        <img src="https://f4.bcbits.com/img/a3162311840_16.jpg" alt="Electric Knowledge album cover">
+        <div class="meta">
+          <div class="artist">Darmok</div>
+          <div class="title">Electric Knowledge</div>
+          <div class="genre">improvised fugue-rock</div>
+        </div>
+      </a>
+    </div>
+    <div class="banner">
+      <p>My compositions and improvisations live on my YouTube channel.</p>
+      <a class="button" href="https://www.youtube.com/@LukePalmer">Watch on YouTube</a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="orn">&#9833;</span>Practice Tools</h2>
+    <p class="section-note">Browser tools I built for my own practice. Free to use.</p>
+    <div class="tools">
+      <a class="tool" href="practice-tools/ear-training.html">
+        <div class="glyph">&#119070;</div>
+        <div class="name">Advanced Ear Training Games</div>
+        <p class="desc">Games for intervals, triads, chord qualities, scales, random walks, and perfect pitch.</p>
+      </a>
+      <a class="tool" href="practice-tools/just-ear-training.html">
+        <div class="glyph">&#9838;</div>
+        <div class="name">Just Intonation Interval Trainer</div>
+        <p class="desc">Learn to hear pure ratios and identify justly tuned intervals.</p>
+      </a>
+      <a class="tool" href="practice-tools/drumsheet.html">
+        <div class="glyph">&#9833;</div>
+        <div class="name">Rhythm Grammars</div>
+        <p class="desc">Generate endless rhythm exercises from small grammars, then sight-read them.</p>
+      </a>
+      <a class="tool" href="practice-tools/metronome.html">
+        <div class="glyph">&#9836;</div>
+        <div class="name">Timing Trainer</div>
+        <p class="desc">A MIDI metronome that measures the accuracy of every note you play.</p>
+      </a>
+      <a class="tool" href="practice-tools/minutecards.html">
+        <div class="glyph">&#9834;</div>
+        <div class="name">Minute Cards</div>
+        <p class="desc">A new focus word for your practice, once each minute.</p>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="orn">&#9839;</span>Experiments</h2>
+    <p class="section-note">Other toys that live on this site.</p>
+    <div class="tools">
+      <a class="tool" href="harmonic-composer/index.html">
+        <div class="glyph">&#119074;</div>
+        <div class="name">Harmonic Composer</div>
+        <p class="desc">A sketchpad for chord progressions and harmony.</p>
+      </a>
+      <a class="tool" href="dollar_game/index.html">
+        <div class="glyph">&#36;</div>
+        <div class="name">The Dollar Game</div>
+        <p class="desc">A chip-firing puzzle on graphs. Move dollars until no node is in debt.</p>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <a href="https://github.com/luqui">GitHub</a>
+      <a href="https://www.youtube.com/@LukePalmer">YouTube</a>
+      <a href="resume.pdf">Resume</a>
+    </div>
+    <div>Luke Palmer &middot; luqui.github.io</div>
+  </footer>
+
+</div>
+</body>
 </html>
