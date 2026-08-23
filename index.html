@@ -125,6 +125,18 @@
   }
   .button:hover { background: var(--accent); color: var(--bg); text-decoration: none; border-color: var(--accent); }
 
+  .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+  .video {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+  .video .meta { padding: 0.9rem 1.1rem 1.1rem; }
+  .video .name { color: var(--text); font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .video .desc { color: var(--text-dim); font-size: 0.92rem; margin: 0; }
+
   .feature {
     display: grid;
     grid-template-columns: 3fr 2fr;
@@ -150,6 +162,12 @@
     margin: 0.1rem 0 0.5rem;
   }
   .feature .desc { color: var(--text-dim); font-size: 0.95rem; margin: 0 0 1rem; }
+  .feature.home:hover {
+    transform: none;
+    border-color: var(--border);
+    background: var(--bg-card);
+  }
+  .feature.home img { object-position: center 30%; }
   @media (max-width: 640px) {
     .feature { grid-template-columns: 1fr; }
     .feature img { aspect-ratio: 16 / 10; height: auto; }
@@ -234,8 +252,29 @@
         </div>
       </a>
     </div>
+  </section>
+
+  <section>
+    <h2><span class="orn">&#9834;</span>Compositions</h2>
+    <p class="section-note">Two favorites from my own writing.</p>
+    <div class="videos">
+      <div class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/5mGiqvXkvEM" title="Babylonia" loading="lazy" allowfullscreen></iframe>
+        <div class="meta">
+          <div class="name">Babylonia</div>
+          <p class="desc">A deep exploration of polyrhythms. A steady grid of eighth notes phrases into interlocking groups of 2, 3, 4, and 5, so the full cycle repeats in multiples of 60, the base of the Babylonian number system. <a href="https://musescore.com/user/31036069/scores/6726050">Score here.</a></p>
+        </div>
+      </div>
+      <div class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/TnK4miu-aXs" title="Lullaby and Dream (31 edo)" loading="lazy" allowfullscreen></iframe>
+        <div class="meta">
+          <div class="name">Lullaby and Dream</div>
+          <p class="desc">A microtonal neoclassical piano piece in a tuning near 31 edo, played on the Lumatone. The tuning bends the familiar layout toward pure, justly tuned intervals.</p>
+        </div>
+      </div>
+    </div>
     <div class="banner">
-      <p>My compositions and improvisations live on my YouTube channel.</p>
+      <p>Many more compositions and improvisations live on my YouTube channel.</p>
       <a class="button" href="https://www.youtube.com/@LukePalmer">Watch on YouTube</a>
     </div>
   </section>
@@ -300,6 +339,18 @@
         <div class="name">The Dollar Game</div>
         <p class="desc">A chip-firing puzzle on graphs. Move dollars until no node is in debt.</p>
       </a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="orn">&#9825;</span>At Home</h2>
+    <div class="feature home">
+      <img src="assets/cabin.jpg" alt="Luke, Moriah, and Bhatki the cat at a cabin in the woods">
+      <div class="meta">
+        <div class="kicker">The Best Part</div>
+        <div class="title">Moriah &amp; Bhatki</div>
+        <p class="desc">My wife Moriah, our cat Bhatki, and me. Music is what I make. These two are why.</p>
+      </div>
     </div>
   </section>
 
