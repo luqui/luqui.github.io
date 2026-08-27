@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Tai Chi chess</title>
+    <style>
+      html,
+      body,
+      #root {
+        margin: 0;
+        height: 100%;
+        background: #f0e7d3;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.13 0 0 0 0 0.08 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23g)' opacity='0.14'/%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.05' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.16 0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='560' height='560' filter='url(%23m)' opacity='0.1'/%3E%3C/svg%3E"),
+          radial-gradient(
+            ellipse at 50% 30%,
+            rgba(255, 252, 240, 0.55),
+            rgba(120, 100, 66, 0.16)
+          );
+        color: #2e2a23;
+        font-family: 'Kaiti SC', 'STKaiti', KaiTi, Georgia, serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      button,
+      select {
+        font-family: inherit;
+        color: #2e2a23;
+        background: #ece1c6;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.13 0 0 0 0 0.08 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.16'/%3E%3C/svg%3E");
+        border: 1px solid #8a7a5c;
+        border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(58, 48, 32, 0.18);
+      }
+      button:hover {
+        background-color: #f4ecd9;
+      }
+      button:active {
+        box-shadow: inset 0 1px 2px rgba(58, 48, 32, 0.25);
+      }
+    </style>
+    <script type="module" crossorigin src="/taichichess/assets/index-HeeB2ISN.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
