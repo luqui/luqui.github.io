@@ -197,3 +197,12 @@ footer {
 }
 footer a { color: var(--text-dim); margin-right: 1rem; }
 footer a:hover { color: var(--accent); }
+
+.back { display: inline-block; color: var(--text-dim); font-size: 0.95rem; margin-bottom: 1rem; }
+.back:hover { color: var(--accent); text-decoration: none; }
+
+.video .year { color: var(--text-dim); font-size: 0.85rem; margin-left: 0.4rem; }
+.video .button { margin-top: 0.8rem; }
+
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+.track iframe { width: 100%; height: 120px; border: 1px solid var(--border); border-radius: 10px; display: block; }
