@@ -67,6 +67,7 @@ h2 {
   color: var(--text);
 }
 h2 .orn { color: var(--accent); margin-right: 0.5rem; }
+.half-flat { display: inline-block; transform: scaleX(-1); }
 .section-note { color: var(--text-dim); margin: 0 0 1.5rem; }
 
 .albums {
