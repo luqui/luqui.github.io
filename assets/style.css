@@ -219,3 +219,39 @@ footer a:hover { color: var(--accent); }
 .rider > div { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
 .rider h3 { font-weight: 400; color: var(--accent); margin: 0 0 0.5rem; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .rider ul { margin: 0; padding-left: 1.1rem; color: var(--text-dim); }
+
+.print-only { display: none; }
+@media print {
+  @page { size: letter; margin: 0.5in; }
+  :root {
+    --bg: #fff;
+    --bg-card: #fff;
+    --border: #d8d2c6;
+    --text: #1a1712;
+    --text-dim: #4a443a;
+    --accent: #8a5416;
+    --accent-dim: #c49a62;
+  }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  .wrap { max-width: none; padding: 0; }
+  .back, .no-print, .video iframe { display: none; }
+  .print-only { display: inline-block; }
+  header { padding: 0 0 1rem; margin-bottom: 0.5rem; gap: 1.5rem; flex-wrap: nowrap; }
+  .portrait { width: 140px; box-shadow: none; }
+  h1 { font-size: 2.2rem; }
+  .tagline { margin-bottom: 0.6rem; }
+  h2 { font-size: 1.35rem; margin: 1.2rem 0 0.3rem; break-after: avoid; }
+  .section-note { margin-bottom: 0.5rem; }
+  .prose { max-width: none; margin-bottom: 0.5rem; }
+  .prose p { margin-bottom: 0.5rem; }
+  .videos { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .video .meta { padding: 0.6rem 0.8rem; }
+  .video .button { margin-top: 0.4rem; margin-right: 0.4rem; }
+  .button, .banner { padding: 0.25rem 0.8rem; }
+  .works { margin-top: 0.5rem; }
+  .works li { padding: 0.3rem 0; }
+  .rider { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .rider > div { padding: 0.6rem 0.9rem; }
+  .video, .rider > div, .banner, .works li { break-inside: avoid; }
+  footer { margin-top: 1.5rem; padding-top: 0.6rem; }
+}
