@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101a33">
+<meta property="og:title" content="A present for Mom">
+<meta property="og:description" content="Turn your sound on, then unwrap it.">
+<title>A present for Mom</title>
+<link rel="stylesheet" href="gift.css">
+</head>
+<body data-stage="wrapped">
+
+<svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1226"/>
+      <stop offset="1" stop-color="#2c3f6b"/>
+    </linearGradient>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2858"/>
+      <stop offset=".45" stop-color="#8a4c7c"/>
+      <stop offset=".8" stop-color="#ec8f6c"/>
+      <stop offset="1" stop-color="#ffd58e"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <symbol id="pine" viewBox="0 0 100 150" overflow="visible">
+      <path class="trunk" d="M44 128h12v20H44z"/>
+      <path class="needles" d="M50 0 L74 44 L65 43 L85 84 L73 82 L96 130 Q50 142 4 130 L27 82 L15 84 L35 43 L26 44Z"/>
+      <path class="frost" d="M50 0 L74 44 L62 38 L52 45 L41 37 L26 44ZM35 62 L50 70 L66 61 L85 84 L70 77 L51 87 L31 77 L15 84ZM24 104 L50 114 L77 103 L96 130 L74 122 L50 132 L26 122 L4 130Z"/>
+    </symbol>
+  </defs>
+  <rect width="1200" height="520" fill="url(#night)"/>
+  <rect class="dawn" width="1200" height="520" fill="url(#dawn)"/>
+  <path class="hill far" d="M0 455 C150 395 270 420 400 440 S640 385 790 425 S1050 390 1200 440 V800 H0Z"/>
+  <path class="hill mid" d="M0 530 C200 465 390 500 560 488 S850 455 1200 520 V800 H0Z"/>
+  <g class="woods">
+    <use href="#pine" x="130" y="420" width="60" height="90"/>
+    <use href="#pine" x="185" y="432" width="48" height="72"/>
+    <use href="#pine" x="330" y="418" width="56" height="84"/>
+    <use href="#pine" x="752" y="410" width="48" height="72"/>
+    <use href="#pine" x="790" y="396" width="60" height="90"/>
+    <use href="#pine" x="960" y="412" width="54" height="81"/>
+    <use href="#pine" x="1010" y="400" width="68" height="102"/>
+  </g>
+  <circle cx="705" cy="468" r="75" fill="url(#lamp)"/>
+  <g class="house">
+    <path d="M680 482 V456 L705 436 L730 456 V482Z"/>
+    <path class="roof" d="M674 460 L705 434 L736 460 L730 463 L705 442 L680 463Z"/>
+    <path class="door" d="M700 482 V465 H711 V482Z"/>
+  </g>
+  <path class="hill near" d="M0 610 C260 545 480 590 700 565 S1010 540 1200 595 V800 H0Z"/>
+  <g class="woods">
+    <use href="#pine" x="20" y="425" width="130" height="195"/>
+    <use href="#pine" x="215" y="452" width="92" height="138"/>
+    <use href="#pine" x="905" y="425" width="96" height="144"/>
+    <use href="#pine" x="1050" y="390" width="140" height="210"/>
+  </g>
+  <g class="christmas-tree" transform="translate(425 424) scale(1.1)">
+    <use href="#pine" width="100" height="150"/>
+    <g class="bulbs"><circle cx="50" cy="20" r="2.6" fill="#ff5a4f"/><circle cx="40" cy="36" r="2.6" fill="#ffd257"/><circle cx="58" cy="37" r="2.6" fill="#5fd38a"/><circle cx="34" cy="56" r="2.6" fill="#6db7ff"/><circle cx="47" cy="53" r="2.6" fill="#ff5a4f"/><circle cx="64" cy="57" r="2.6" fill="#ffd257"/><circle cx="28" cy="76" r="2.6" fill="#5fd38a"/><circle cx="43" cy="78" r="2.6" fill="#6db7ff"/><circle cx="58" cy="74" r="2.6" fill="#ff5a4f"/><circle cx="73" cy="78" r="2.6" fill="#ffd257"/><circle cx="22" cy="100" r="2.6" fill="#5fd38a"/><circle cx="37" cy="97" r="2.6" fill="#6db7ff"/><circle cx="52" cy="101" r="2.6" fill="#ff5a4f"/><circle cx="67" cy="97" r="2.6" fill="#ffd257"/><circle cx="79" cy="101" r="2.6" fill="#5fd38a"/><circle cx="15" cy="124" r="2.6" fill="#6db7ff"/><circle cx="32" cy="126" r="2.6" fill="#ff5a4f"/><circle cx="49" cy="122" r="2.6" fill="#ffd257"/><circle cx="65" cy="127" r="2.6" fill="#5fd38a"/><circle cx="84" cy="123" r="2.6" fill="#6db7ff"/></g>
+    <path class="star" d="M50 -15 L54 -5 L65 -4 L57 3 L59 14 L50 8 L41 14 L43 3 L35 -4 L46 -5Z"/>
+  </g>
+  <path class="road" d="M702 482 H709 C716 505 672 512 640 528 C598 550 690 560 715 585 C755 630 640 680 610 800 H300 C400 690 640 640 640 598 C640 572 548 560 582 532 C610 510 698 508 702 482Z"/>
+</svg>
+
+<svg class="garland" viewBox="0 0 2400 60" aria-hidden="true">
+  <path d="M0 0 Q100 60 200 0 Q300 60 400 0 Q500 60 600 0 Q700 60 800 0 Q900 60 1000 0 Q1100 60 1200 0 Q1300 60 1400 0 Q1500 60 1600 0 Q1700 60 1800 0 Q1900 60 2000 0 Q2100 60 2200 0 Q2300 60 2400 0" fill="none" stroke="#1d4a35" stroke-width="4"/>
+  <g class="bulbs"><path d="M24 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M74 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M126 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M176 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M224 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M274 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M326 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M376 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M424 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M474 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M526 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M576 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M624 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M674 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M726 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M776 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M824 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M874 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M926 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M976 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M1024 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M1074 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M1126 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M1176 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M1224 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M1274 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M1326 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M1376 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M1424 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M1474 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M1526 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M1576 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M1624 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M1674 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M1726 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M1776 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M1824 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M1874 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M1926 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M1976 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M2024 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M2074 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M2126 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M2176 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/><path d="M2224 13q-9 14 0 21q9 -7 0 -21z" fill="#ff5a4f"/><path d="M2274 28q-9 14 0 21q9 -7 0 -21z" fill="#ffd257"/><path d="M2326 28q-9 14 0 21q9 -7 0 -21z" fill="#5fd38a"/><path d="M2376 13q-9 14 0 21q9 -7 0 -21z" fill="#6db7ff"/></g>
+</svg>
+
+<canvas id="air" aria-hidden="true"></canvas>
+
+<main>
+  <div class="words">
+    <p id="line" aria-live="polite">Merry Christmas, Mom</p>
+
+    <article class="card" id="card" tabindex="-1">
+      <p class="to">For Mom and the Threshold Singers</p>
+      <h1>Four hours in a recording studio</h1>
+      <p class="place">at Far &amp; Away Studios</p>
+      <p class="note">Bring everyone, and bring the songs you love.</p>
+      <p class="from">Love, Luke</p>
+    </article>
+  </div>
+
+  <button class="gift" id="gift" aria-describedby="hint" aria-label="Untie the ribbon">
+    <svg viewBox="0 0 320 300" aria-hidden="true">
+      <defs>
+        <pattern id="paper" width="34" height="34" patternUnits="userSpaceOnUse">
+          <rect width="34" height="34" fill="#a8273a"/>
+          <path d="M8 4v8M4 8h8M25 21v8M21 25h8" stroke="#d8626b" stroke-width="1.6" stroke-linecap="round"/>
+        </pattern>
+        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ffe3a1" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ffe3a1" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="160" cy="288" rx="140" ry="10" fill="#0a1024" opacity=".35"/>
+      <path class="beam" d="M48 126 L-30 -170 H350 L272 126Z" fill="url(#beam)"/>
+      <g class="inside">
+        <path d="M46 126 L62 108 H258 L274 126Z" fill="#5d1322"/>
+        <path d="M60 126 L72 112 H248 L260 126Z" fill="#ffe3a1"/>
+      </g>
+      <rect x="46" y="124" width="228" height="162" rx="3" fill="url(#paper)"/>
+      <rect x="46" y="124" width="228" height="14" fill="#5d1322" opacity=".35"/>
+      <rect class="band" x="144" y="124" width="32" height="162" fill="#e9b44c"/>
+      <g class="lid">
+        <rect x="34" y="86" width="252" height="44" rx="4" fill="url(#paper)"/>
+        <rect x="34" y="122" width="252" height="8" rx="3" fill="#5d1322" opacity=".3"/>
+        <rect class="band" x="144" y="86" width="32" height="44" fill="#f2c465"/>
+      </g>
+      <g class="bow">
+        <path d="M156 84 C130 100 112 104 100 122 L116 120 L122 134 C134 114 152 104 164 88Z" fill="#d49a35"/>
+        <path d="M164 84 C190 100 208 104 220 122 L204 120 L198 134 C186 114 168 104 156 88Z" fill="#d49a35"/>
+        <path d="M160 80 C130 20 70 22 76 56 C80 86 130 88 160 80Z" fill="#f2c465"/>
+        <path d="M160 80 C190 20 250 22 244 56 C240 86 190 88 160 80Z" fill="#f2c465"/>
+        <path d="M152 76 C130 46 98 42 98 57 C99 72 130 78 152 76ZM168 76 C190 46 222 42 222 57 C221 72 190 78 168 76Z" fill="#b87f26"/>
+        <rect x="145" y="66" width="30" height="25" rx="9" fill="#ffd982"/>
+      </g>
+    </svg>
+  </button>
+
+  <div class="footer">
+    <p id="hint">Turn your sound on, then tap the ribbon.</p>
+    <div class="controls">
+      <button id="song">Pause the song</button>
+      <button id="rewrap">Wrap it up again</button>
+    </div>
+  </div>
+</main>
+
+<audio id="audio" src="the-road-home.m4a" preload="auto"></audio>
+<script src="gift.js"></script>
+</body>
+</html>
