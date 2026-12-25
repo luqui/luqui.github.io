@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16130f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Openings">
+<title>Openings</title>
+<link rel="icon" href="../practice-tools/favicon.ico">
+<link rel="stylesheet" href="vendor/cm-chessboard/assets/chessboard.css">
+<link rel="stylesheet" href="vendor/cm-chessboard/assets/extensions/markers/markers.css">
+<link rel="stylesheet" href="vendor/cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css">
+<link rel="stylesheet" href="openings.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="opening">Openings</h1>
+    <p id="moves"></p>
+  </header>
+  <div id="board"></div>
+  <section id="options" aria-live="polite">
+    <p id="found"></p>
+    <div id="slots"></div>
+  </section>
+  <p id="feedback" role="status">Loading&hellip;</p>
+  <section id="result" hidden>
+    <div id="eval"></div>
+    <p id="reason"></p>
+    <p id="summary"></p>
+  </section>
+  <button id="again">New game</button>
+  <form id="settings">
+    <label>Play as
+      <select name="color">
+        <option value="random">Either side</option>
+        <option value="w">White</option>
+        <option value="b">Black</option>
+      </select>
+    </label>
+    <label>Judging
+      <select name="tolerance">
+        <option value="strict">Strict</option>
+        <option value="normal">Normal</option>
+        <option value="relaxed">Relaxed</option>
+      </select>
+    </label>
+  </form>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
