@@ -1,0 +1,8 @@
+[package]
+name = "opening-tree"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pgn-reader = "0.30"
+shakmaty = "0.31"
