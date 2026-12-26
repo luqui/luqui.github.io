@@ -3,8 +3,8 @@
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { winPercent } from '../book.js'
-import { TOLERANCE } from '../game.js'
-import { Engine } from './engine.mjs'
+import { TOLERANCE } from './coverage.mjs'
+import { spawnEngine } from './engine.mjs'
 
 const LINES = 10
 
@@ -21,7 +21,7 @@ async function gradeAll(engine, { key, moves }) {
   for (;; lines *= 2) {
     evals = await engine.grade(key, { lines, nodes: nodes * lines / LINES })
     const cps = Object.values(evals)
-    const covered = winPercent(Math.max(...cps)) - winPercent(Math.min(...cps)) > TOLERANCE.relaxed
+    const covered = winPercent(Math.max(...cps)) - winPercent(Math.min(...cps)) > TOLERANCE
     if (covered || cps.length < lines) break
   }
   const only = Object.keys(moves).filter(uci => !(uci in evals))
@@ -33,7 +33,7 @@ async function gradeAll(engine, { key, moves }) {
 
 let finished = 0
 await Promise.all(Array.from({ length: availableParallelism() - 1 }, async () => {
-  const engine = new Engine()
+  const engine = spawnEngine()
   for (let p; (p = queue.shift());) {
     appendFileSync(evalsPath, JSON.stringify({ key: p.key, evals: await gradeAll(engine, p) }) + '\n')
     if (++finished % 100 === 0) console.log(`${finished} graded, ${queue.length} left`)

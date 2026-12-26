@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Ranking } from '../build/engine.mjs'
+import { Ranking } from '../engine.js'
 
 const read = rows => {
   const ranking = new Ranking()

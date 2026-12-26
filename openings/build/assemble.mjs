@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { Chess } from '../vendor/chess.js/chess.js'
 import { START, applyUci, keyOf, winPercent } from '../book.js'
-import { TOLERANCE } from '../game.js'
+import { TOLERANCE } from './coverage.mjs'
 
 const readJsonl = path => readFileSync(path, 'utf8').trimEnd().split('\n').map(l => JSON.parse(l))
 
@@ -30,7 +30,7 @@ for (const { key, moves } of tree) {
   const graded = {}
   for (const [uci, cp] of Object.entries(evals).sort((a, b) => b[1] - a[1])) {
     const games = inTree.has(applyUci(key, uci).key) ? moves[uci] ?? 1 : 0
-    const tolerable = winPercent(best) - winPercent(cp) <= TOLERANCE.relaxed
+    const tolerable = winPercent(best) - winPercent(cp) <= TOLERANCE
     if (games || tolerable || moves[uci]) graded[uci] = [cp, games]
   }
   positions[key] = { ...(names.has(key) && { name: names.get(key) }), moves: graded }

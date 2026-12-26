@@ -1,27 +1,41 @@
-import { Chess } from './vendor/chess.js/chess.js'
 import { BORDER_TYPE, Chessboard, INPUT_EVENT_TYPE } from './vendor/cm-chessboard/src/Chessboard.js'
 import { MARKER_TYPE, Markers } from './vendor/cm-chessboard/src/extensions/markers/Markers.js'
 import { PromotionDialog } from './vendor/cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js'
-import { Book, START } from './book.js'
-import { Game, TOLERANCE } from './game.js'
-import { Progress } from './progress.js'
+import { Analyst } from './analyst.js'
+import { Book, START, applyUci, boardAt, turnOf } from './book.js'
+import { Engine, MATE_CP } from './engine.js'
+import { Explorer } from './explorer.js'
+import { Game, RECOVERY_MOVES, goodOptions } from './game.js'
+import { drawTree } from './treeview.js'
 
 const REPLY_DELAY_MS = 450
+const REVEAL_DELAY_MS = 900
 const SETTINGS_KEY = 'openings-settings'
 
 const $ = id => document.getElementById(id)
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const plural = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`
-
+const colorName = color => (color === 'w' ? 'White' : 'Black')
 const pawns = cp =>
-  Math.abs(cp) >= 10000 ? (cp > 0 ? 'Mate' : '−Mate')
+  Math.abs(cp) >= MATE_CP ? (cp > 0 ? 'Mate' : '−Mate')
   : `${cp < 0 ? '−' : '+'}${(Math.abs(cp) / 100).toFixed(1)}`
 
-const settings = $('settings')
-Object.entries({ color: 'random', tolerance: 'normal', ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') })
-  .forEach(([name, value]) => { settings.elements[name].value = value })
+function startEngine() {
+  const worker = new Worker('vendor/stockfish/stockfish-19-lite-single.js')
+  const engine = new Engine(line => worker.postMessage(line))
+  worker.onmessage = ({ data }) => String(data).split('\n').forEach(line => engine.receive(line))
+  worker.onerror = e => engine.fail(new Error(e.message || 'the engine could not load'))
+  return engine
+}
 
-const progress = new Progress(localStorage)
+const settings = $('settings')
+const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}')
+settings.elements.color.value = savedSettings.color ?? 'random'
+settings.elements.advantage.value = savedSettings.advantage ?? '200'
+
 const book = new Book(await (await fetch('book.json')).json())
+const analyst = new Analyst(book, startEngine())
+const explorer = new Explorer(localStorage, book)
 
 const board = new Chessboard($('board'), {
   position: START,
@@ -30,48 +44,99 @@ const board = new Chessboard($('board'), {
   extensions: [{ class: Markers, props: { autoMarkers: MARKER_TYPE.frame } }, { class: PromotionDialog }],
 })
 
-let game, stats
+let game
+let recoveries
+let saved
+let busy = false
 
 function newGame() {
-  const { color, tolerance } = Object.fromEntries(new FormData(settings))
-  game = new Game(book, {
+  const { color, advantage } = Object.fromEntries(new FormData(settings))
+  recoveries = saved = 0
+  const started = game = new Game({
+    analyst,
     color: color === 'random' ? 'wb'[Math.floor(Math.random() * 2)] : color,
-    tolerance: TOLERANCE[tolerance],
+    advantage: Number(advantage),
+    onMove: () => { if (game === started) render() },
   })
-  stats = { discovered: 0, rejected: 0 }
-  board.setOrientation(game.color)
-  say(`You play ${game.color === 'w' ? 'White' : 'Black'}.`)
+  say(`You play ${colorName(game.color)}.`)
   render()
-  if (!game.myTurn) opponentMoves()
+  run(async () => {})
 }
 
-function opponentMoves() {
+// Runs one trainee action, then the opponent's replies until it is the trainee's
+// turn again. A new game abandons it.
+async function run(action) {
   const current = game
-  setTimeout(() => {
-    if (game !== current) return
-    game.reply()
-    render()
-  }, REPLY_DELAY_MS)
+  const live = () => game === current
+  setBusy(true)
+  try {
+    await action()
+    while (live() && !current.outcome && !current.myTurn) {
+      await wait(REPLY_DELAY_MS)
+      if (!live()) return
+      const result = await current.reply()
+      if (result === 'good' && !current.recovery) save(current, current.history)
+      await follow(current, result)
+    }
+  } catch (error) {
+    console.error(error)
+    if (live()) say(`Something went wrong: ${error.message}`, 'bad')
+  }
+  if (!live()) return
+  setBusy(false)
+  render()
 }
 
-function attempt(uci, san) {
-  const from = game.key
-  const { accepted, cp, best } = game.play(uci)
-  if (!accepted) {
-    stats.rejected++
-    say(cp === null ? `${san} is a mistake. Try again.`
-      : `${san} takes you from ${pawns(best)} to ${pawns(cp)}. Try again.`, 'bad')
-    $('board').classList.remove('rejected')
-    void $('board').offsetWidth
-    $('board').classList.add('rejected')
-    return
-  }
-  const isNew = progress.record(from, uci)
-  if (isNew) stats.discovered++
-  say(isNew ? `${san} is good, and new to you.` : `${san} is good. Chosen ${plural(progress.count(from, uci), 'time')}.`, 'good')
-  render()
-  if (!game.outcome) opponentMoves()
+function setBusy(value) {
+  busy = value
+  document.body.classList.toggle('thinking', value)
 }
+
+const attempt = uci => run(async () => {
+  const current = game
+  const { key: from } = current
+  const { key, san } = applyUci(from, uci)
+  board.setPosition(key, true)
+  const seen = explorer.count(current.color, from, uci)
+  const result = await current.play(uci)
+  if (game !== current) return
+  if (result === 'good') say(praise(current, san, seen), 'good')
+  await follow(current, result)
+})
+
+function praise({ recovery, ahead, history }, san, seen) {
+  if (recovery) return `${san} works. Keep the pressure on.`
+  if (ahead) return `${san} is good. You have a big advantage. Make it stable.`
+  if (!book.has(history.at(-1).from)) return `${san} is good.`
+  return seen ? `${san} is good. Chosen ${plural(seen, 'time')} before.` : `${san} is good, and new to you.`
+}
+
+async function follow(current, result) {
+  if (game !== current) return
+  if (result === 'mistake') {
+    const { san, cp, best, thrown } = current.recovery
+    const drop = best === null ? `leaves you at ${pawns(cp)}` : `takes you from ${pawns(best)} to ${pawns(cp)}`
+    const task = thrown === 'even' ? 'reach a stable advantage' : 'show that the advantage is gone'
+    say(`${san} ${drop}. Now play ${colorName(current.side)} and ${task}.`, 'bad')
+  }
+  if (result === 'recovered') {
+    recoveries++
+    say('You see why it was a mistake. Now find something better.', 'good')
+    await wait(REVEAL_DELAY_MS)
+  }
+  if (result === 'over') save(current, playedLine(current), current.outcome.result)
+  if (game === current) render()
+}
+
+function save(current, line, result) {
+  if (game !== current) return
+  explorer.record(current.color, line, { start: saved, result })
+  saved = line.length
+}
+
+// The game without its final mistake and the attempt to refute it.
+const playedLine = ({ history, recovery, outcome }) =>
+  recovery ? history.slice(0, recovery.at) : outcome.result === 'lost' ? history.slice(0, -1) : history
 
 function say(text, tone = '') {
   $('feedback').textContent = text
@@ -79,69 +144,74 @@ function say(text, tone = '') {
 }
 
 function render() {
-  board.setPosition(game.key, true)
+  const { history, key, outcome, recovery } = game
+  document.body.classList.toggle('recovery', !!recovery)
+  if (board.getOrientation() !== game.side) board.setOrientation(game.side)
+  board.setPosition(key, true)
   board.removeMarkers(MARKER_TYPE.square)
-  const last = game.history.at(-1)
+  const last = history.at(-1)
   if (last) for (const square of [last.uci.slice(0, 2), last.uci.slice(2, 4)]) board.addMarker(MARKER_TYPE.square, square)
 
-  const named = [...game.history.map(h => h.from), game.key].map(key => book.name(key)).filter(Boolean)
-  $('opening').textContent = named.at(-1) ?? 'Openings'
+  $('opening').textContent = [START, ...history.map(h => h.key)].map(k => book.name(k)).filter(Boolean).at(-1) ?? 'Openings'
   const line = document.createElement('span')
-  line.textContent = game.history.map((h, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + h.san).join(' ')
+  line.textContent = history.map((h, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + h.san).join(' ')
   $('moves').replaceChildren(line)
   $('moves').classList.toggle('long', line.offsetWidth > $('moves').clientWidth)
 
-  if (game.myTurn) renderSlots()
-  $('options').hidden = !!game.outcome
-  $('feedback').hidden = !!game.outcome
-  $('result').hidden = !game.outcome
-  $('again').textContent = game.outcome ? 'Play again' : 'New game'
-  $('again').classList.toggle('primary', !!game.outcome)
-  if (game.outcome) renderOutcome()
+  renderTree()
+  $('feedback').hidden = !!outcome
+  $('result').hidden = !outcome
+  $('again').textContent = outcome ? 'Play again' : 'New game'
+  $('again').classList.toggle('primary', !!outcome)
+  if (outcome) renderOutcome()
 }
 
-function renderSlots() {
-  const slots = progress.slots(game.key, game.options)
-  const found = slots.filter(n => n > 0).length
-  $('found').textContent = slots.length
-    ? `${found} of ${plural(slots.length, 'good move')} found here`
-    : 'Any good move here leaves theory'
-  $('slots').replaceChildren(...slots.map(n => {
-    const slot = document.createElement('span')
-    slot.className = n ? 'slot found' : 'slot'
-    slot.textContent = n ? `×${n}` : '?'
-    return slot
-  }))
+function renderTree() {
+  const { color, recovery, outcome } = game
+  const line = recovery ? game.history.slice(0, recovery.at) : game.history
+  const path = [START, ...line.map(h => h.key)]
+  const here = path.at(-1)
+  const choosing = !outcome && turnOf(here) === color && book.has(here)
+  const options = choosing ? goodOptions(book, here, game.advantage) : []
+  const found = options.filter(m => explorer.count(color, here, m.uci)).length
+  drawTree($('tree'), { edges: explorer.edges(color), ends: explorer.ends(color), path, unfound: options.length - found })
+  $('caption').textContent = [
+    recovery && !outcome ? `Refute it: ${recovery.held} of ${RECOVERY_MOVES} moves held`
+      : options.length ? `${found} of ${plural(options.length, 'good move')} found here`
+      : outcome || book.has(here) ? '' : 'Out of theory',
+    `${plural(explorer.wins(color), 'line')} won as ${colorName(color)}`,
+  ].filter(Boolean).join(' · ')
 }
 
 function renderOutcome() {
-  const { reason, cp } = game.outcome
-  const slip = game.history.filter((_, i) => 'wb'[i % 2] !== game.color).sort((a, b) => b.loss - a.loss)[0]
+  const { result, cp, better } = game.outcome
+  const { recovery } = game
   $('eval').textContent = pawns(cp)
-  $('reason').textContent = reason === 'advantage'
-    ? `You win. You punished ${slip.san}.`
-    : 'You win. You made it out of theory.'
+  $('reason').textContent =
+    result === 'won' ? 'You win. Your advantage is stable.'
+    : result === 'drawn' ? 'A draw, without a mistake.'
+    : recovery ? `You lose. ${recovery.san} was a mistake${better ? `, and ${better} was the way to show it` : ''}.`
+    : 'You lose. That threw the advantage away.'
   $('summary').textContent = [
-    plural(Math.ceil(game.history.length / 2), 'move'),
-    `${stats.discovered} new to you`,
-    plural(stats.rejected, 'retry').replace('retrys', 'retries'),
+    plural(Math.ceil((recovery ? recovery.at : game.history.length) / 2), 'move'),
+    `${plural(recoveries, 'mistake')} recovered`,
   ].join(' · ')
 }
 
 const legalMoves = (from, to) =>
-  new Chess(`${game.key} 0 1`).moves({ verbose: true }).filter(m => m.from === from && (!to || m.to === to))
+  boardAt(game.key).moves({ verbose: true }).filter(m => m.from === from && (!to || m.to === to))
 
 board.enableMoveInput(event => {
   switch (event.type) {
     case INPUT_EVENT_TYPE.moveInputStarted:
-      return game.myTurn && legalMoves(event.squareFrom).length > 0
+      return !busy && game.myTurn && legalMoves(event.squareFrom).length > 0
     case INPUT_EVENT_TYPE.validateMoveInput: {
       const [move, ...others] = legalMoves(event.squareFrom, event.squareTo)
       if (!move) return false
-      if (!others.length) queueMicrotask(() => attempt(move.lan, move.san))
-      else board.showPromotionDialog(event.squareTo, game.color, ({ piece }) => {
+      if (!others.length) queueMicrotask(() => attempt(move.lan))
+      else board.showPromotionDialog(event.squareTo, game.side, ({ piece }) => {
         const chosen = piece && [move, ...others].find(m => m.promotion === piece[1])
-        if (chosen) attempt(chosen.lan, chosen.san)
+        if (chosen) attempt(chosen.lan)
       })
       return false
     }

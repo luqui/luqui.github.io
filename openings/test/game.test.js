@@ -1,60 +1,79 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Game, TOLERANCE, goodOptions, pickWeighted } from '../game.js'
+import { Game, RECOVERY_MOVES, fault } from '../game.js'
 import { START } from '../book.js'
-import { makeBook } from './fixture.js'
+import { at } from './fixture.js'
 
-const book = makeBook({
-  e2e4: { cp: 30, games: 10, next: {
-    e7e5: { cp: -30, games: 9, next: {
-      g1f3: { cp: 30, games: 5 },
-      b1c3: { cp: 10, games: 5 },
-    } },
-    f7f6: { cp: -120, games: 1, next: {
-      d2d4: { cp: 130, games: 1, next: { e7e6: { cp: -130, games: 1 } } },
-      a2a3: { cp: 20, games: 1 },
-    } },
-  } },
-  a2a3: { cp: 0, games: 0 },
-  g2g4: { cp: -120, games: 1, next: { d7d5: { cp: 120, games: 1 } } },
-})
-const newGame = (random = () => 0) =>
-  new Game(book, { color: 'w', tolerance: TOLERANCE.normal, random })
-const lastReply = () => 0.999
-
-test('a bad move is rejected and changes nothing, whether graded or unlisted', () => {
-  const game = newGame()
-  for (const uci of ['g2g4', 'f2f3']) {
-    assert.equal(game.play(uci).accepted, false)
-    assert.deepEqual([game.key, game.history, game.outcome], [START, [], null])
+// An analyst with a script: evals by move played, a fixed best move, and
+// chosen answers about stability. Unscripted moves and positions are level.
+function scripted({ evals = {}, best = {}, stable = () => false, replies = [], engine = [], refutation }) {
+  const bestAt = key => best[key] ?? 0
+  const judge = async (key, uci) => {
+    const cp = evals[uci] ?? bestAt(key)
+    return { cp, best: Math.max(cp, bestAt(key)), bestUci: refutation }
   }
+  return {
+    judge, confirm: judge,
+    best: async key => bestAt(key),
+    isStable: async (key, cp) => stable(key, cp),
+    lines: async () => [{ uci: engine.shift() }],
+    humanMove: async () => replies.shift(),
+  }
+}
+const start = (script, color = 'w') => new Game({ analyst: scripted(script), color, advantage: 200 })
+
+test('a mistake hands over a significant advantage or throws away one', () => {
+  assert.equal(fault({ cp: -200, best: 0 }, 200, false), 'even')
+  assert.equal(fault({ cp: -190, best: 0 }, 200, false), null)
+  assert.equal(fault({ cp: -900, best: -200 }, 200, false), null, 'already lost')
+  assert.equal(fault({ cp: 90, best: 300 }, 200, true), 'advantage')
+  assert.equal(fault({ cp: 110, best: 300 }, 200, true), null, 'still half of it')
+  assert.equal(fault({ cp: 90, best: 300 }, 200, false), null, 'never had it')
 })
 
-test('good options are the acceptable moves inside the book', () => {
-  assert.deepEqual(goodOptions(book, START, TOLERANCE.normal).map(m => m.uci), ['e2e4'])
-  assert.deepEqual(goodOptions(book, START, 100).map(m => m.uci), ['e2e4', 'g2g4'])
+test('an advantage wins only once it is stable', async () => {
+  const [messy, clear] = [at('e2e4', 'f7f6'), at('e2e4', 'f7f6', 'd2d4', 'a7a6')]
+  const game = start({ replies: ['f7f6', 'a7a6'], best: { [messy]: 300, [clear]: 300 }, stable: key => key === clear })
+  await game.play('e2e4')
+  assert.equal(await game.reply(), 'good')
+  assert.equal(game.ahead, true)
+  await game.play('d2d4')
+  assert.equal(await game.reply(), 'over')
+  assert.deepEqual([game.outcome.result, game.outcome.cp], ['won', 300])
 })
 
-test('a sound move that leaves the book wins by theory', () => {
-  const game = newGame()
-  assert.equal(game.play('a2a3').accepted, true)
-  assert.deepEqual(game.outcome, { reason: 'theory', cp: 0 })
+test('refuting your own mistake returns you to the position where you made it', async () => {
+  const refuted = at('g2g4', 'd7d5', 'a2a3')
+  const game = start({ evals: { g2g4: -250 }, engine: ['a2a3'], best: { [refuted]: 250 }, stable: () => true })
+  assert.equal(await game.play('g2g4'), 'mistake')
+  assert.deepEqual([game.side, game.myTurn], ['b', true])
+  assert.equal(await game.play('d7d5'), 'good')
+  assert.equal(await game.reply(), 'recovered')
+  assert.deepEqual([game.key, game.side, game.myTurn, game.recovery], [START, 'w', true, null])
 })
 
-test('punishing an opponent mistake wins by advantage, while missing the punishment is rejected', () => {
-  const game = newGame(lastReply)
-  game.play('e2e4')
-  assert.equal(game.reply(), 'f7f6')
-  assert.equal(game.play('a2a3').accepted, false)
-  assert.equal(game.outcome, null)
-  game.play('d2d4')
-  assert.deepEqual(game.outcome, { reason: 'advantage', cp: 130 })
+test('failing to refute your own mistake loses, and shows the refutation', async () => {
+  const game = start({ evals: { g2g4: -250, a7a6: 50 }, best: { [at('g2g4')]: 250 }, refutation: 'd7d5' })
+  await game.play('g2g4')
+  assert.equal(await game.play('a7a6'), 'over')
+  assert.deepEqual([game.outcome.result, game.outcome.better], ['lost', 'd5'])
 })
 
-test('weighted choice follows the distribution', () => {
-  const items = [1, 2, 0, 7]
-  const n = 1000
-  const tally = items.map(() => 0)
-  for (let i = 0; i < n; i++) tally[items.indexOf(pickWeighted(items, x => x, () => (i + 0.5) / n))]++
-  assert.deepEqual(tally, [100, 200, 0, 700])
+test('a refutation held long enough counts even if the position never settles', async () => {
+  const shuffle = ['g8f6', 'b8c6', 'a7a6', 'b7b6', 'c8b7', 'e7e6']
+  assert.equal(shuffle.length, RECOVERY_MOVES)
+  const game = start({ evals: { g2g4: -250 }, engine: ['a2a3', 'b2b3', 'c2c3', 'd2d3', 'e2e3', 'f2f3'] })
+  game.analyst.best = async () => 250
+  await game.play('g2g4')
+  const results = []
+  for (const uci of shuffle) { await game.play(uci); results.push(await game.reply()) }
+  assert.deepEqual(results, [...Array(RECOVERY_MOVES - 1).fill('good'), 'recovered'])
+})
+
+test('a reply that exposes the last move as a mistake starts a recovery from it', async () => {
+  const exposed = at('e2e4', 'e7e5')
+  const game = start({ replies: ['e7e5'], best: { [exposed]: -300 } })
+  await game.play('e2e4')
+  assert.equal(await game.reply(), 'mistake')
+  assert.deepEqual([game.key, game.side, game.myTurn], [at('e2e4'), 'b', true])
 })

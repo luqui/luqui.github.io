@@ -5,6 +5,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  transition: background 0.3s;
   margin: 0; background: var(--bg); color: var(--text); line-height: 1.4;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   touch-action: manipulation;
@@ -17,35 +18,38 @@ main {
 main > :not(#board) { margin-left: 0.9rem; margin-right: 0.9rem; }
 p { margin: 0; }
 h1 {
-  font: 400 1.3rem/1.2 Palatino, Georgia, serif; margin: 0.7rem 0 0.2rem;
+  font: 400 1.3rem/1.2 Palatino, Georgia, serif; margin: 0.4rem 0 0.1rem;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #moves {
-  color: var(--dim); font-size: 0.85rem; height: 1.3rem; margin-bottom: 0.4rem;
+  color: var(--dim); font-size: 0.85rem; height: 1.3rem; margin-bottom: 0.2rem;
   display: flex; justify-content: flex-end; white-space: nowrap; overflow: hidden;
 }
 #moves span { flex: none; }
 #moves:not(.long) { justify-content: flex-start; }
 #board { width: 100%; touch-action: none; }
-#board.rejected { animation: shake 0.3s; }
-@keyframes shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
-#options { margin-top: 0.7rem; min-height: 4rem; }
-#found { font-size: 0.9rem; color: var(--dim); margin-bottom: 0.35rem; }
-#slots { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.slot {
-  min-width: 2.1rem; height: 1.7rem; padding: 0 0.4rem; border-radius: 999px;
-  display: grid; place-items: center; font-size: 0.8rem; font-variant-numeric: tabular-nums;
-  border: 1px dashed var(--dim); opacity: 0.6;
-}
-.slot.found { opacity: 1; border: 1px solid var(--accent); color: var(--accent); background: var(--card); }
-#feedback { min-height: 2.8rem; margin-top: 0.6rem; }
+#explored { margin-top: 0.5rem; margin-bottom: 0; }
+#tree { display: block; width: 100%; height: 60px; }
+#tree path { fill: none; stroke: var(--accent); stroke-linecap: round; }
+#tree .n1 { opacity: 0.4; }
+#tree .n2 { stroke-width: 1.6; opacity: 0.5; }
+#tree .n3 { stroke-width: 2.6; opacity: 0.65; }
+#tree .current { stroke: var(--text); stroke-width: 2; }
+#tree .unfound { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
+#tree circle { fill: var(--text); }
+#tree .won { fill: var(--good); }
+#tree .lost { fill: var(--bad); }
+#tree .hollow { fill: var(--bg); stroke: var(--dim); }
+#caption { font-size: 0.8rem; color: var(--dim); }
+#feedback { min-height: 2.8rem; margin-top: 0.5rem; }
 #feedback.good { color: var(--good); }
 #feedback.bad { color: var(--bad); }
-#result { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1rem; margin-top: 0.8rem; margin-bottom: 0.8rem; }
-#eval { font: 400 2.2rem/1.1 Palatino, Georgia, serif; color: var(--accent); }
-#summary { color: var(--dim); font-size: 0.9rem; margin-top: 0.3rem; }
+#result { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.8rem; margin-top: 0.4rem; margin-bottom: 0.5rem; display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; align-items: center; }
+#eval { grid-row: span 2; font: 400 2rem/1.1 Palatino, Georgia, serif; color: var(--accent); }
+#reason { font-size: 0.95rem; line-height: 1.25; }
+#summary { color: var(--dim); font-size: 0.8rem; }
 #again {
-  width: calc(100% - 1.8rem); min-height: 2.9rem; font: inherit; border-radius: 999px;
+  width: calc(100% - 1.8rem); min-height: 2.7rem; font: inherit; border-radius: 999px;
   border: 1px solid var(--accent); background: none; color: var(--accent);
 }
 #again.primary { background: var(--accent); color: var(--bg); font-weight: 600; }
@@ -55,4 +59,9 @@ h1 {
   display: block; width: 100%; margin-top: 0.2rem; padding: 0.45rem; font: inherit; font-size: 1rem;
   background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
 }
+body.recovery {
+  --bg: #4a1210; --card: #5c1a17; --border: #7d2c27;
+  --dim: #d3a49c; --accent: #f0b36c; --good: #b9d99f; --bad: #ff9d8a;
+}
+body.thinking #feedback { opacity: 0.55; }
 [hidden] { display: none !important; }
