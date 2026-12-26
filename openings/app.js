@@ -104,9 +104,8 @@ const attempt = uci => run(async () => {
   await follow(current, result)
 })
 
-function praise({ recovery, ahead, history }, san, seen) {
+function praise({ recovery, history }, san, seen) {
   if (recovery) return `${san} works. Keep the pressure on.`
-  if (ahead) return `${san} is good. You have a big advantage. Make it stable.`
   if (!book.has(history.at(-1).from)) return `${san} is good.`
   return seen ? `${san} is good. Chosen ${plural(seen, 'time')} before.` : `${san} is good, and new to you.`
 }
