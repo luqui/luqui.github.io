@@ -20,10 +20,10 @@
     <p id="moves"></p>
   </header>
   <div id="board"></div>
-  <section id="options" aria-live="polite">
-    <p id="found"></p>
-    <div id="slots"></div>
-  </section>
+  <figure id="explored">
+    <svg id="tree" role="img" aria-label="Tree of the lines you have explored"></svg>
+    <figcaption id="caption"></figcaption>
+  </figure>
   <p id="feedback" role="status">Loading&hellip;</p>
   <section id="result" hidden>
     <div id="eval"></div>
@@ -39,11 +39,13 @@
         <option value="b">Black</option>
       </select>
     </label>
-    <label>Judging
-      <select name="tolerance">
-        <option value="strict">Strict</option>
-        <option value="normal">Normal</option>
-        <option value="relaxed">Relaxed</option>
+    <label>Big advantage
+      <select name="advantage">
+        <option value="100">1 pawn</option>
+        <option value="150">1.5 pawns</option>
+        <option value="200">2 pawns</option>
+        <option value="300">3 pawns</option>
+        <option value="400">4 pawns</option>
       </select>
     </label>
   </form>
