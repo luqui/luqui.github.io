@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Analyst, humanWeight, pickWeighted } from '../analyst.js'
 import { Game } from '../game.js'
-import { Book, winPercent } from '../book.js'
+import { Book, boardAt, winPercent } from '../book.js'
 import { spawnEngine } from '../build/engine.mjs'
 import { seeded } from './fixture.js'
 
@@ -55,7 +55,17 @@ test('whole games keep their promises, whatever the trainee plays', { timeout: 1
         assert.ok(ply < 600, context)
         const before = game.key
         let result
-        if (game.myTurn) {
+        const { review } = game
+        if (review) {
+          // Mostly improve the loosest move, and sometimes guess.
+          const worst = review.moves.reduce((a, b) => (b.loss > a.loss ? b : a))
+          while (game.reviewed !== worst) game.step(-1)
+          const lines = await analyst.lines(game.key)
+          result = await game.play(lines[random() < 0.7 ? 0 : lines.length - 1].uci)
+          if (result === 'repaired') assert.equal(game.history.length, worst.at + 1, context)
+          if (result === 'same') result = await game.play(lines.find(m => m.uci !== worst.uci)?.uci ?? worst.uci)
+          if (result === 'same') break
+        } else if (game.myTurn) {
           const lines = await analyst.lines(game.key)
           const loss = m => winPercent(lines[0].cp) - winPercent(m.cp)
           result = await game.play(pickWeighted(lines, m => humanWeight(loss(m)), random).uci)
@@ -64,14 +74,15 @@ test('whole games keep their promises, whatever the trainee plays', { timeout: 1
           result = await game.reply()
           if (result === 'mistake') mistakeAt = game.history.at(-1).from
         }
+        if (result === 'slide') assert.ok(game.review.moves.length > 1 && game.myTurn, context)
         seen.add(result)
         if (result === 'mistake') assert.ok(game.recovery && game.myTurn && shown === game.key, context)
         if (result === 'recovered') assert.deepEqual([game.key, game.side], [mistakeAt, game.color], context)
         assert.equal(result === 'over', !!game.outcome, context)
       }
-      if (game.outcome.result === 'lost') assert.ok(mistakeAt, `seed ${seed}: lost without a mistake`)
-      seen.add(game.outcome.result)
+      if (game.outcome.result === 'lost') assert.ok(game.recovery || game.review || boardAt(game.key).isGameOver(), `seed ${seed}: lost without an error`)
+      if (game.outcome) seen.add(game.outcome.result)
     }
   })))
-  for (const result of ['good', 'mistake', 'recovered', 'won', 'lost']) assert.ok(seen.has(result), result)
+  for (const result of ['good', 'mistake', 'recovered', 'slide', 'repaired', 'won', 'lost']) assert.ok(seen.has(result), result)
 })

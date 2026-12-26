@@ -2,8 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Book, START, applyUci } from '../book.js'
-import { fault, goodOptions } from '../game.js'
+import { Book, START, applyUci, winPercent } from '../book.js'
+import { givesAway, goodOptions } from '../game.js'
 import { at } from './fixture.js'
 
 const book = new Book(JSON.parse(readFileSync(new URL('../book.json', import.meta.url))))
@@ -25,7 +25,7 @@ test('known openings get the expected verdicts', () => {
   const pawn = 100
   const isMistake = (line, uci) => {
     const key = at(...line)
-    return !!fault({ cp: book.moves(key).find(m => m.uci === uci).cp, best: book.best(key) }, pawn, false)
+    return givesAway(winPercent(book.best(key)), book.moves(key).find(m => m.uci === uci).cp, pawn)
   }
   for (const uci of ['e2e4', 'd2d4', 'c2c4', 'g1f3']) assert.ok(!isMistake([], uci), uci)
   for (const uci of ['e7e5', 'c7c5', 'e7e6', 'c7c6']) assert.ok(!isMistake(['e2e4'], uci), uci)

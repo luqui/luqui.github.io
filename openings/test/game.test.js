@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Game, RECOVERY_MOVES, fault } from '../game.js'
-import { START } from '../book.js'
+import { Game, RECOVERY_MOVES, givesAway } from '../game.js'
+import { START, winPercent } from '../book.js'
 import { at } from './fixture.js'
 
 // An analyst with a script: evals by move played, a fixed best move, and
@@ -14,6 +14,7 @@ function scripted({ evals = {}, best = {}, stable = () => false, replies = [], e
   }
   return {
     judge, confirm: judge,
+    compare: async (key, ucis) => ucis.map(uci => ({ uci, cp: evals[uci] ?? bestAt(key) })).sort((a, b) => b.cp - a.cp),
     best: async key => bestAt(key),
     isStable: async (key, cp) => stable(key, cp),
     lines: async () => [{ uci: engine.shift() }],
@@ -22,13 +23,15 @@ function scripted({ evals = {}, best = {}, stable = () => false, replies = [], e
 }
 const start = (script, color = 'w') => new Game({ analyst: scripted(script), color, advantage: 200 })
 
-test('a mistake hands over a significant advantage or throws away one', () => {
-  assert.equal(fault({ cp: -200, best: 0 }, 200, false), 'even')
-  assert.equal(fault({ cp: -190, best: 0 }, 200, false), null)
-  assert.equal(fault({ cp: -900, best: -200 }, 200, false), null, 'already lost')
-  assert.equal(fault({ cp: 90, best: 300 }, 200, true), 'advantage')
-  assert.equal(fault({ cp: 110, best: 300 }, 200, true), null, 'still half of it')
-  assert.equal(fault({ cp: 90, best: 300 }, 200, false), null, 'never had it')
+test('a mistake gives away the set amount since the high point', () => {
+  const from = cp => winPercent(cp)
+  assert.equal(givesAway(from(0), -200, 200), true)
+  assert.equal(givesAway(from(0), -190, 200), false)
+  assert.equal(givesAway(from(60), 0, 100), false, 'less than the set amount')
+  assert.equal(givesAway(from(-90), -110, 100), false, 'crossing no line matters')
+  assert.equal(givesAway(from(900), 700, 100), false, 'still winning')
+  assert.equal(givesAway(from(900), 250, 200), false, 'still a big advantage')
+  assert.equal(givesAway(from(300), 0, 200), true)
 })
 
 test('an advantage wins only once it is stable', async () => {
@@ -36,7 +39,6 @@ test('an advantage wins only once it is stable', async () => {
   const game = start({ replies: ['f7f6', 'a7a6'], best: { [messy]: 300, [clear]: 300 }, stable: key => key === clear })
   await game.play('e2e4')
   assert.equal(await game.reply(), 'good')
-  assert.equal(game.ahead, true)
   await game.play('d2d4')
   assert.equal(await game.reply(), 'over')
   assert.deepEqual([game.outcome.result, game.outcome.cp], ['won', 300])
@@ -81,4 +83,47 @@ test('a reply that exposes the last move as a mistake is never shown, since it g
   assert.equal(await game.reply(), 'mistake')
   assert.deepEqual([game.key, game.side, game.myTurn], [at('e2e4'), 'b', true])
   assert.deepEqual(shown, [at('e2e4')])
+})
+
+// White drifts from level to -2.2 over three moves, none of which loses it alone.
+const slideScript = {
+  evals: { a2a3: -80, b2b3: -150, c2c3: -220, d2d4: 0 },
+  replies: ['a7a6', 'b7b6', 'e7e5'],
+  best: { [at('a2a3', 'a7a6')]: -80, [at('a2a3', 'a7a6', 'b2b3', 'b7b6')]: -150 },
+  refutation: 'd2d4',
+}
+async function slide() {
+  const game = start({ ...slideScript, replies: [...slideScript.replies] })
+  await game.play('a2a3'); await game.reply()
+  await game.play('b2b3'); await game.reply()
+  assert.equal(await game.play('c2c3'), 'slide')
+  return game
+}
+
+test('a slow slide lets you step back through your moves since the high point', async () => {
+  const game = await slide()
+  assert.deepEqual(game.review.moves.map(m => m.san), ['a3', 'b3', 'c3'])
+  assert.deepEqual([game.review.highCp, game.review.cp], [0, -220])
+  assert.equal(game.key, at('a2a3', 'a7a6', 'b2b3', 'b7b6'))
+  for (let i = 0; i < 5; i++) game.step(-1)
+  assert.deepEqual([game.key, game.myTurn, game.side], [START, true, 'w'])
+  game.step(1)
+  assert.equal(game.key, at('a2a3', 'a7a6'))
+})
+
+test('improving any loose move continues the game from there, with a new high point', async () => {
+  const game = await slide()
+  game.step(-1)
+  assert.equal(await game.play('b2b3'), 'same', 'the move already played is not a guess')
+  assert.equal(await game.play('d2d4'), 'repaired')
+  assert.deepEqual([game.key, game.review, game.myTurn], [at('a2a3', 'a7a6', 'd2d4'), null, false])
+  assert.equal(await game.reply(), 'good')
+})
+
+test('failing to improve a slide loses, and names the loosest move', async () => {
+  const failed = await slide()
+  failed.analyst.compare = async (key, ucis) => ucis.map(uci => ({ uci, cp: -220 }))
+  failed.analyst.lines = async () => [{ uci: 'd2d4', cp: 0 }]
+  assert.equal(await failed.play('h2h3'), 'over')
+  assert.deepEqual([failed.outcome.result, failed.outcome.culprit.san, failed.outcome.better], ['lost', 'a3', 'd4'])
 })

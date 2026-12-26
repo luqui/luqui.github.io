@@ -10,6 +10,7 @@ export const START = keyOf(new Chess())
 
 // Centipawns -> expected score in percent, for the side the eval favours when positive.
 export const winPercent = cp => 100 / (1 + Math.exp(-0.00368208 * cp))
+export const centipawns = percent => Math.log(percent / (100 - percent)) / 0.00368208
 
 export function applyUci(key, uci) {
   const chess = boardAt(key)

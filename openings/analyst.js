@@ -43,11 +43,16 @@ export class Analyst {
     return { cp, best: Math.max(cp, await this.best(key)) }
   }
 
+  // A closer look at some moves, best first.
+  compare(key, ucis) {
+    const only = [...new Set(ucis)]
+    return this.#search(key, { lines: only.length, nodes: 2 * this.nodes, only })
+  }
+
   // A closer look at one move against the best one.
   async confirm(key, uci) {
     const [{ uci: bestUci }] = await this.lines(key)
-    const only = [...new Set([bestUci, uci])]
-    const moves = await this.#search(key, { lines: only.length, nodes: 2 * this.nodes, only })
+    const moves = await this.compare(key, [bestUci, uci])
     return { cp: moves.find(m => m.uci === uci).cp, best: moves[0].cp, bestUci: moves[0].uci }
   }
 

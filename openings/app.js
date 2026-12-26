@@ -18,7 +18,7 @@ const plural = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`
 const colorName = color => (color === 'w' ? 'White' : 'Black')
 const pawns = cp =>
   Math.abs(cp) >= MATE_CP ? (cp > 0 ? 'Mate' : '−Mate')
-  : `${cp < 0 ? '−' : '+'}${(Math.abs(cp) / 100).toFixed(1)}`
+  : `${Math.round(cp / 10) < 0 ? '−' : '+'}${(Math.abs(cp) / 100).toFixed(1)}`
 
 function startEngine() {
   const worker = new Worker('vendor/stockfish/stockfish-19-lite-single.js')
@@ -98,9 +98,16 @@ const attempt = uci => run(async () => {
   const { key, san } = applyUci(from, uci)
   board.setPosition(key, true)
   const seen = explorer.count(current.color, from, uci)
+  const at = current.review && current.reviewed.at
   const result = await current.play(uci)
   if (game !== current) return
   if (result === 'good') say(praise(current, san, seen), 'good')
+  if (result === 'same') say(`${san} is what you played. Find something better.`, 'bad')
+  if (result === 'repaired') {
+    recoveries++
+    saved = Math.min(saved, at)
+    say(`${san} is better. Carry on from here.`, 'good')
+  }
   await follow(current, result)
 })
 
@@ -113,10 +120,13 @@ function praise({ recovery, history }, san, seen) {
 async function follow(current, result) {
   if (game !== current) return
   if (result === 'mistake') {
-    const { san, cp, best, thrown } = current.recovery
-    const drop = best === null ? `leaves you at ${pawns(cp)}` : `takes you from ${pawns(best)} to ${pawns(cp)}`
-    const task = thrown === 'even' ? 'reach a stable advantage' : 'show that the advantage is gone'
-    say(`${san} ${drop}. Now play ${colorName(current.side)} and ${task}.`, 'bad')
+    const { san, cp, best, hold } = current.recovery
+    const task = hold > 0 ? 'reach a stable advantage' : 'show that the advantage is gone'
+    say(`${san} takes you from ${pawns(best)} to ${pawns(cp)}. Now play ${colorName(current.side)} and ${task}.`, 'bad')
+  }
+  if (result === 'slide') {
+    const { moves, cp, highCp } = current.review
+    say(`You slid from ${pawns(highCp)} to ${pawns(cp)} over ${moves.length} moves. Step back and improve one.`, 'bad')
   }
   if (result === 'recovered') {
     recoveries++
@@ -133,9 +143,9 @@ function save(current, line, result) {
   saved = line.length
 }
 
-// The game without its final mistake and the attempt to refute it.
+// The game up to the error that ended it, if one did.
 const playedLine = ({ history, recovery, outcome }) =>
-  recovery ? history.slice(0, recovery.at) : outcome.result === 'lost' ? history.slice(0, -1) : history
+  recovery ? history.slice(0, recovery.at) : outcome.result === 'lost' && !outcome.culprit ? history.slice(0, -1) : history
 
 function say(text, tone = '') {
   $('feedback').textContent = text
@@ -143,13 +153,16 @@ function say(text, tone = '') {
 }
 
 function render() {
-  const { history, key, outcome, recovery } = game
-  document.body.classList.toggle('recovery', !!recovery)
+  const { history, key, outcome, recovery, review } = game
+  document.body.classList.toggle('red', !!(recovery || review))
   if (board.getOrientation() !== game.side) board.setOrientation(game.side)
   board.setPosition(key, true)
   board.removeMarkers(MARKER_TYPE.square)
   const last = history.at(-1)
-  if (last) for (const square of [last.uci.slice(0, 2), last.uci.slice(2, 4)]) board.addMarker(MARKER_TYPE.square, square)
+  if (last) markMove(last.uci, MARKER_TYPE.square)
+  board.removeMarkers(MARKER_TYPE.framePrimary)
+  if (review) renderStepper(review)
+  $('stepper').hidden = !review || !!outcome
 
   $('opening').textContent = [START, ...history.map(h => h.key)].map(k => book.name(k)).filter(Boolean).at(-1) ?? 'Openings'
   const line = document.createElement('span')
@@ -161,6 +174,16 @@ function render() {
   $('result').hidden = !outcome
   if (outcome) renderOutcome()
   renderTree()
+}
+
+const markMove = (uci, type) => [uci.slice(0, 2), uci.slice(2, 4)].forEach(square => board.addMarker(type, square))
+
+function renderStepper({ moves, cursor }) {
+  const { at, uci, san } = game.reviewed
+  $('reviewed').textContent = `You played ${Math.floor(at / 2) + 1}${at % 2 ? '…' : '.'} ${san}`
+  $('step-back').disabled = cursor === 0
+  $('step-forward').disabled = cursor === moves.length - 1
+  markMove(uci, MARKER_TYPE.framePrimary)
 }
 
 function renderTree() {
@@ -181,14 +204,15 @@ function renderTree() {
 }
 
 function renderOutcome() {
-  const { result, cp, better } = game.outcome
+  const { result, cp, better, culprit } = game.outcome
   const { recovery } = game
   $('eval').textContent = pawns(cp)
   $('reason').textContent =
     result === 'won' ? 'You win. Your advantage is stable.'
     : result === 'drawn' ? 'A draw, without a mistake.'
     : recovery ? `You lose. ${recovery.san} was a mistake${better ? `, and ${better} was the way to show it` : ''}.`
-    : 'You lose. That threw the advantage away.'
+    : culprit ? `You lose. ${culprit.san} was your loosest move, and ${better} was better.`
+    : 'You lose.'
   $('summary').textContent = [
     plural(Math.ceil((recovery ? recovery.at : game.history.length) / 2), 'move'),
     `${recoveries} recovered`,
@@ -215,6 +239,13 @@ board.enableMoveInput(event => {
   }
 })
 
+for (const [id, direction] of [['step-back', -1], ['step-forward', 1]]) {
+  $(id).addEventListener('click', () => {
+    if (busy) return
+    game.step(direction)
+    render()
+  })
+}
 $('again').addEventListener('click', newGame)
 $('new-game').addEventListener('click', newGame)
 $('menu-button').addEventListener('click', () => $('menu').showModal())

@@ -22,6 +22,11 @@
   </header>
   <div id="board"></div>
   <p id="feedback" role="status">Loading&hellip;</p>
+  <nav id="stepper" aria-label="Your recent moves" hidden>
+    <button id="step-back" aria-label="Earlier move">&#9664;</button>
+    <span id="reviewed"></span>
+    <button id="step-forward" aria-label="Later move">&#9654;</button>
+  </nav>
   <section id="result" hidden>
     <div id="eval"></div>
     <p id="reason"></p>
