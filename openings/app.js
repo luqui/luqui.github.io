@@ -157,12 +157,10 @@ function render() {
   $('moves').replaceChildren(line)
   $('moves').classList.toggle('long', line.offsetWidth > $('moves').clientWidth)
 
-  renderTree()
   $('feedback').hidden = !!outcome
   $('result').hidden = !outcome
-  $('again').textContent = outcome ? 'Play again' : 'New game'
-  $('again').classList.toggle('primary', !!outcome)
   if (outcome) renderOutcome()
+  renderTree()
 }
 
 function renderTree() {
@@ -193,7 +191,7 @@ function renderOutcome() {
     : 'You lose. That threw the advantage away.'
   $('summary').textContent = [
     plural(Math.ceil((recovery ? recovery.at : game.history.length) / 2), 'move'),
-    `${plural(recoveries, 'mistake')} recovered`,
+    `${recoveries} recovered`,
   ].join(' · ')
 }
 
@@ -218,6 +216,10 @@ board.enableMoveInput(event => {
 })
 
 $('again').addEventListener('click', newGame)
+$('new-game').addEventListener('click', newGame)
+$('menu-button').addEventListener('click', () => $('menu').showModal())
+$('menu').addEventListener('click', event => { if (event.target === $('menu')) $('menu').close() })
+window.addEventListener('resize', renderTree)
 settings.addEventListener('change', () => {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.fromEntries(new FormData(settings))))
   newGame()

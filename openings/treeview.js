@@ -1,8 +1,8 @@
 import { START } from './book.js'
 import { layoutTree } from './treelayout.js'
 
-const HEIGHT = 60
 const MARGIN = 6
+const STUB_GAP = 14
 // Depth at which half the width is used, so that long games do not squash the opening.
 const HALF_DEPTH = 8
 
@@ -13,14 +13,14 @@ const weightClass = n => (n >= 8 ? 'n3' : n >= 3 ? 'n2' : 'n1')
 // Draws the explored tree. `path` is the list of positions of the current game,
 // and `unfound` is the number of good moves still to discover at its end.
 export function drawTree(svg, { edges, ends, path, unfound }) {
-  const width = svg.clientWidth
+  const { width, height } = svg.getBoundingClientRect()
   const { nodes, links, depth, rows } = layoutTree(edges, START)
   const reach = d => d / (d + HALF_DEPTH)
   const widest = reach(Math.max(depth, path.length, 6))
   const round = v => Math.round(v * 10) / 10
   const place = ({ depth, row }) => ({
     x: round(MARGIN + (width - 2 * MARGIN) * reach(depth) / widest),
-    y: round(rows > 1 ? MARGIN + (HEIGHT - 2 * MARGIN) * row / (rows - 1) : HEIGHT / 2),
+    y: round(rows > 1 ? MARGIN + (height - 2 * MARGIN) * row / (rows - 1) : height / 2),
   })
   const at = key => place(nodes.get(key))
 
@@ -29,7 +29,7 @@ export function drawTree(svg, { edges, ends, path, unfound }) {
   const tips = Object.entries(ends).filter(([key]) => nodes.has(key)).map(([key, result]) => mark(result, at(key), 2))
 
   // Lines visited once thin out as they crowd together.
-  const hairline = round(Math.max(0.2, Math.min(1, HEIGHT / rows / 2)))
+  const hairline = round(Math.max(0.2, Math.min(1, height / rows / 2)))
 
   // Positions new to the tree run straight on from where the path left it.
   let row = nodes.get(START).row
@@ -40,11 +40,12 @@ export function drawTree(svg, { edges, ends, path, unfound }) {
   })
   const here = steps.at(-1)
   const nextX = Math.min(width - MARGIN, here.x + 26)
-  const top = Math.min(Math.max(MARGIN, here.y - 5 * (unfound - 1)), Math.max(MARGIN, HEIGHT - MARGIN - 10 * (unfound - 1)))
-  const gap = Math.min(10, (HEIGHT - 2 * MARGIN) / Math.max(1, unfound - 1))
+  const gap = Math.min(STUB_GAP, (height - 2 * MARGIN) / Math.max(1, unfound - 1))
+  const fan = gap * (unfound - 1)
+  const top = Math.min(Math.max(MARGIN, here.y - fan / 2), height - MARGIN - fan)
   const stubs = Array.from({ length: unfound }, (_, i) => ({ x: nextX, y: round(top + i * gap) }))
 
-  svg.setAttribute('viewBox', `0 0 ${width} ${HEIGHT}`)
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
   svg.innerHTML = [
     ...Object.entries(strokes).map(([cls, d]) => `<path class="${cls}" stroke-width="${hairline}" d="${d}"/>`),
     ...tips,

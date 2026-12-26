@@ -17,6 +17,7 @@
 <main>
   <header>
     <h1 id="opening">Openings</h1>
+    <button id="menu-button" aria-label="Settings" aria-haspopup="dialog">&#9776;</button>
     <p id="moves"></p>
   </header>
   <div id="board"></div>
@@ -29,9 +30,11 @@
     <div id="eval"></div>
     <p id="reason"></p>
     <p id="summary"></p>
+    <button id="again" class="primary">Again</button>
   </section>
-  <button id="again">New game</button>
-  <form id="settings">
+</main>
+<dialog id="menu" aria-label="Settings">
+  <form id="settings" method="dialog">
     <label>Play as
       <select name="color">
         <option value="random">Either side</option>
@@ -48,8 +51,10 @@
         <option value="400">4 pawns</option>
       </select>
     </label>
+    <button id="new-game">New game</button>
+    <button class="primary">Done</button>
   </form>
-</main>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
