@@ -1,3 +1,6 @@
 [submodule "practice-tools"]
 	path = practice-tools
 	url = https://github.com/luqui/practice-tools.git
+[submodule "openings"]
+	path = openings
+	url = https://github.com/luqui/chess-dungeon.git

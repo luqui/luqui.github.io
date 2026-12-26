@@ -1,0 +1,37 @@
+# The built-in Pages builder cannot read private submodules, so this builds the site with a
+# deploy key for chess-dungeon.
+name: Publish the site
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pinned
+        run: |
+          git submodule update --init practice-tools
+          echo "openings=$(git rev-parse HEAD:openings)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: luqui/chess-dungeon
+          ref: ${{ steps.pinned.outputs.openings }}
+          ssh-key: ${{ secrets.CHESS_DUNGEON_KEY }}
+          path: openings
+          persist-credentials: false
+      - uses: actions/configure-pages@v6
+      - uses: actions/jekyll-build-pages@v1
+      - uses: actions/upload-pages-artifact@v5
+      - id: deploy
+        uses: actions/deploy-pages@v5
