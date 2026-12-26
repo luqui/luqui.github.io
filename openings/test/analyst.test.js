@@ -48,6 +48,8 @@ test('whole games keep their promises, whatever the trainee plays', { timeout: 1
       const analyst = new Analyst(book, engine, { nodes: 3000 })
       const game = new Game({ analyst, color: 'wb'[seed % 2], advantage: 200, random })
       let mistakeAt = null
+      let shown = null
+      game.onMove = () => { shown = game.key }
       for (let ply = 0; !game.outcome; ply++) {
         const context = `seed ${seed}, ply ${ply}, ${game.key}`
         assert.ok(ply < 600, context)
@@ -63,7 +65,7 @@ test('whole games keep their promises, whatever the trainee plays', { timeout: 1
           if (result === 'mistake') mistakeAt = game.history.at(-1).from
         }
         seen.add(result)
-        if (result === 'mistake') assert.ok(game.recovery && game.myTurn, context)
+        if (result === 'mistake') assert.ok(game.recovery && game.myTurn && shown === game.key, context)
         if (result === 'recovered') assert.deepEqual([game.key, game.side], [mistakeAt, game.color], context)
         assert.equal(result === 'over', !!game.outcome, context)
       }

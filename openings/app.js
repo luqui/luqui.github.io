@@ -8,7 +8,7 @@ import { Explorer } from './explorer.js'
 import { Game, RECOVERY_MOVES, goodOptions } from './game.js'
 import { drawTree } from './treeview.js'
 
-const REPLY_DELAY_MS = 450
+const REPLY_DELAY_MS = 250
 const REVEAL_DELAY_MS = 900
 const SETTINGS_KEY = 'openings-settings'
 

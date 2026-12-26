@@ -42,12 +42,14 @@ test('an advantage wins only once it is stable', async () => {
   assert.deepEqual([game.outcome.result, game.outcome.cp], ['won', 300])
 })
 
-test('refuting your own mistake returns you to the position where you made it', async () => {
-  const refuted = at('g2g4', 'd7d5', 'a2a3')
-  const game = start({ evals: { g2g4: -250 }, engine: ['a2a3'], best: { [refuted]: 250 }, stable: () => true })
+test('refuting your own mistake, for more than one move, returns you to where you made it', async () => {
+  const game = start({ evals: { g2g4: -250 }, engine: ['a2a3', 'b2b3'], stable: () => true })
+  game.analyst.best = async () => 250
   assert.equal(await game.play('g2g4'), 'mistake')
   assert.deepEqual([game.side, game.myTurn], ['b', true])
   assert.equal(await game.play('d7d5'), 'good')
+  assert.equal(await game.reply(), 'good', 'one move could be luck')
+  assert.equal(await game.play('e7e5'), 'good')
   assert.equal(await game.reply(), 'recovered')
   assert.deepEqual([game.key, game.side, game.myTurn, game.recovery], [START, 'w', true, null])
 })
@@ -70,10 +72,13 @@ test('a refutation held long enough counts even if the position never settles', 
   assert.deepEqual(results, [...Array(RECOVERY_MOVES - 1).fill('good'), 'recovered'])
 })
 
-test('a reply that exposes the last move as a mistake starts a recovery from it', async () => {
+test('a reply that exposes the last move as a mistake is never shown, since it gives the refutation away', async () => {
   const exposed = at('e2e4', 'e7e5')
   const game = start({ replies: ['e7e5'], best: { [exposed]: -300 } })
+  const shown = []
+  game.onMove = () => shown.push(game.key)
   await game.play('e2e4')
   assert.equal(await game.reply(), 'mistake')
   assert.deepEqual([game.key, game.side, game.myTurn], [at('e2e4'), 'b', true])
+  assert.deepEqual(shown, [at('e2e4')])
 })

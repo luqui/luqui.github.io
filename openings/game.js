@@ -2,6 +2,8 @@ import { START, applyUci, boardAt, other, turnOf } from './book.js'
 
 // Holding the refutation this long proves the point even if the board stays messy.
 export const RECOVERY_MOVES = 6
+// One good move could be luck, or the only sensible one.
+const MIN_RECOVERY_MOVES = 2
 
 // An advantage is won at `advantage` centipawns, and lost again only below half of it.
 export const keptAdvantage = advantage => advantage / 2
@@ -59,22 +61,24 @@ export class Game {
     return this.#isTerminal() ? this.#end('drawn', 0) : 'good'
   }
 
-  // Plays the opponent's move, then takes stock. Same results as play().
+  // Plays the opponent's move and takes stock. Same results as play(). A reply that
+  // exposes a mistake is never played, because finding it is the trainee's task.
   async reply() {
-    this.#advance(this.recovery
-      ? (await this.analyst.lines(this.key))[0].uci
-      : await this.analyst.humanMove(this.key, this.random))
     if (this.recovery) {
+      this.#advance((await this.analyst.lines(this.key))[0].uci)
       if (boardAt(this.key).isCheckmate()) return this.#end('lost', -Infinity)
       return this.#isTerminal() || await this.#isRefuted() ? this.#resume() : 'good'
     }
-    if (boardAt(this.key).isCheckmate()) return this.#blameLastMove(-Infinity)
+    const uci = await this.analyst.humanMove(this.key, this.random)
+    const { key } = applyUci(this.key, uci)
+    const board = boardAt(key)
+    const cp = board.isCheckmate() ? -Infinity : board.isGameOver() ? 0 : await this.analyst.best(key)
+    if (cp <= -this.advantage && this.history.length) return this.#refute('even', { cp, best: null })
+    const stable = cp >= this.advantage && await this.analyst.isStable(key, this.advantage)
+    this.#advance(uci)
     if (this.#isTerminal()) return this.#end('drawn', 0)
-    const cp = await this.analyst.best(this.key)
-    if (cp <= -this.advantage) return this.#blameLastMove(cp)
     if (cp >= this.advantage) this.ahead = true
     else if (cp < keptAdvantage(this.advantage)) this.ahead = false
-    const stable = cp >= this.advantage && await this.analyst.isStable(this.key, this.advantage)
     return stable ? this.#end('won', cp) : 'good'
   }
 
@@ -87,6 +91,7 @@ export class Game {
   async #isRefuted() {
     const { goal, floor, held } = this.recovery
     if (held >= RECOVERY_MOVES) return true
+    if (held < MIN_RECOVERY_MOVES) return false
     const cp = await this.analyst.best(this.key)
     // No move keeps the edge, although the trainee has made no error.
     if (cp < floor) return true
@@ -97,13 +102,6 @@ export class Game {
   #refute(thrown, { cp, best }) {
     this.recovery = { ...refutation(thrown, this.advantage), thrown, cp, best, held: 0, at: this.history.length - 1, san: this.history.at(-1).san }
     return 'mistake'
-  }
-
-  // The reply exposed the trainee's previous move as a mistake nobody saw coming.
-  #blameLastMove(cp) {
-    if (this.history.length < 2) return 'good'
-    this.history.pop()
-    return this.#refute('even', { cp, best: null })
   }
 
   #resume() {
