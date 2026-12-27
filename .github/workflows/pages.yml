@@ -22,13 +22,13 @@ jobs:
       - id: pinned
         run: |
           git submodule update --init practice-tools
-          echo "openings=$(git rev-parse HEAD:openings)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD:chess-dungeon)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           repository: luqui/chess-dungeon
-          ref: ${{ steps.pinned.outputs.openings }}
+          ref: ${{ steps.pinned.outputs.commit }}
           ssh-key: ${{ secrets.CHESS_DUNGEON_KEY }}
-          path: openings
+          path: chess-dungeon
           persist-credentials: false
       - uses: actions/configure-pages@v6
       - uses: actions/jekyll-build-pages@v1

@@ -2,5 +2,5 @@
 	path = practice-tools
 	url = https://github.com/luqui/practice-tools.git
 [submodule "openings"]
-	path = openings
+	path = chess-dungeon
 	url = https://github.com/luqui/chess-dungeon.git
