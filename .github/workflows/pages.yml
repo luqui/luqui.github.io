@@ -1,5 +1,5 @@
-# The built-in Pages builder cannot read private submodules, so this builds the site with a
-# deploy key for chess-dungeon.
+# The built-in Pages builder cannot read private repositories, so this builds the site with a
+# deploy key for the sounds of chess-dungeon.
 name: Publish the site
 on:
   push:
@@ -19,17 +19,18 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - id: pinned
-        run: |
-          git submodule update --init practice-tools
-          echo "commit=$(git rev-parse HEAD:chess-dungeon)" >> "$GITHUB_OUTPUT"
+      - run: git submodule update --init
+      # These may be played in the game, but not handed out as files of their own.
       - uses: actions/checkout@v7
         with:
-          repository: luqui/chess-dungeon
-          ref: ${{ steps.pinned.outputs.commit }}
-          ssh-key: ${{ secrets.CHESS_DUNGEON_KEY }}
-          path: chess-dungeon
+          repository: luqui/chess-dungeon-sounds
+          ref: ddf57ba5ffe0225e1236222030c0b1aaa59674ec
+          ssh-key: ${{ secrets.CHESS_DUNGEON_SOUNDS_KEY }}
+          path: chess-dungeon-sounds
           persist-credentials: false
+      - run: |
+          chess-dungeon-sounds/lay-over.sh chess-dungeon
+          rm -rf chess-dungeon-sounds
       - uses: actions/configure-pages@v6
       - uses: actions/jekyll-build-pages@v1
       - uses: actions/upload-pages-artifact@v5
